@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Plantilla: scripts/build-app.sh genera config.xml substituint les variables $... -->
+<widget id="$ANDROID_APP_ID" version="$_VERSION" android-versionCode="$VERSION_CODE" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>TrainingApp</name>
+    <description>Registre d'entrenaments al gimnàs</description>
+    <content src="index.html" />
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <platform name="android">
+        <preference name="android-minSdkVersion" value="34" />
+        <preference name="android-targetSdkVersion" value="36" />
+    </platform>
+    <allow-navigation href="about:*" />
+    <plugin name="cordova-plugin-advanced-http" spec="^3.3.1" />
+</widget>

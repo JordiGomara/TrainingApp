@@ -1,0 +1,20 @@
+{
+  "name": "com.jordigomara.trainingapp",
+  "displayName": "TrainingApp",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "cordova-android": "^15.1.0",
+    "cordova-plugin-advanced-http": "^3.3.1"
+  },
+  "cordova": {
+    "plugins": {
+      "cordova-plugin-advanced-http": {
+        "ANDROIDBLACKLISTSECURESOCKETPROTOCOLS": "SSLv3,TLSv1"
+      }
+    },
+    "platforms": [
+      "android"
+    ]
+  }
+}

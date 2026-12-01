@@ -1,0 +1,20 @@
+.DS_Store
+.thumbs.db
+node_modules/
+dist/
+npm-debug.log*
+/.quasar
+
+# Secrets: signatura de l'APK
+.env
+*.keystore
+*.jks
+*.p12
+
+# Cordova (generats)
+src-cordova/config.xml
+src-cordova/platforms/
+src-cordova/plugins/
+src-cordova/node_modules/
+src-cordova/www/*
+src-cordova/res/
