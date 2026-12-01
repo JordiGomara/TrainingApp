@@ -1,0 +1,20 @@
+name: training-app-dev
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    tty: true
+    ports:
+      - "9000:9000"
+    volumes:
+      - ..:/app:z
+      - node-modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+    command: npm run dev
+
+volumes:
+  node-modules:

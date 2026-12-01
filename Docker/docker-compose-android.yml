@@ -1,0 +1,28 @@
+# Contenidor amb JDK + Android SDK + Cordova per generar l'APK
+name: training-app-android
+
+services:
+  android:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile.android
+    platform: linux/amd64
+    command: tail -f /dev/null
+    working_dir: /app
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - ..:/app:z
+      - node-modules:/app/node_modules
+      - cordova-platforms:/app/src-cordova/platforms
+      - cordova-plugins:/app/src-cordova/plugins
+      - cordova-node-modules:/app/src-cordova/node_modules
+      - android-home:/root/.android
+
+volumes:
+  node-modules:
+  cordova-platforms:
+  cordova-plugins:
+  cordova-node-modules:
+  android-home:
