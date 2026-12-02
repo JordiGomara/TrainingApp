@@ -224,9 +224,9 @@ Per a la release cal un keystore propi (`keytool -genkey ...`), i després `jars
 2. [x] Apps Script + desplegament (`apps-script/Code.gs`), provat amb `curl`.
 3. [x] Esquelet de Quasar + mode Cordova + Docker/scripts copiats (lint i `quasar build` OK; l'APK encara no s'ha provat).
 4. [x] `api.js` + `store` amb cache local i cua offline; pantalla de Configuració.
-5. [ ] Pantalla de Llistat amb imatges.
-6. [ ] Pantalla de Detall amb últim cop / avui i desar.
-   - [ ] Pantalla de Nou exercici amb cercador de free-exercise-db.
+5. [x] Pantalla de Llistat amb imatges, agrupada per grup muscular.
+6. [x] Pantalla de Detall amb últim cop, avui, historial i edició de l'exercici.
+   - [x] Catàleg amb ⭐ (filtres per grup i tipus) i exercicis personalitzats. El catàleg va dins de l'app (`src/data/exercises.json`, regenerable amb `scripts/update-catalog.py`).
 7. [x] Cua offline + sincronització automàtica (en arrencar, en recuperar la connexió i en tornar a l'app).
 8. [ ] Build de l'APK de debug i prova al mòbil.
 9. [ ] (Opcional) Historial amb gràfic, imatges offline i APK de release signat.
