@@ -32,5 +32,16 @@ export function groupOfMuscle (muscle) {
 }
 
 export function groupLabel (id) {
-  return GROUPS.find(g => g.id === id)?.label || id
+  return GROUPS.find(g => g.id === id)?.label || id || 'Sense grup'
+}
+
+const OTHER_EQUIPMENT = {
+  'medicine ball': 'Pilota medicinal',
+  'exercise ball': 'Fitball',
+  'foam roll': 'Corró'
+}
+
+export function equipmentLabel (id) {
+  if (!id) return 'Altres'
+  return EQUIPMENT.find(e => e.id === id)?.label || OTHER_EQUIPMENT[id] || id
 }

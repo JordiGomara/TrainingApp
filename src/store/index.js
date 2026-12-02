@@ -71,6 +71,23 @@ function applyQueue () {
 
 // ---------- consultes ----------
 
+function isActive (ex) {
+  return !(ex.actiu === false || String(ex.actiu).toUpperCase() === 'FALSE')
+}
+
+function activeExercises () {
+  return state.exercicis.filter(isActive)
+}
+
+function getExercise (id) {
+  return state.exercicis.find(e => e.id === id) || null
+}
+
+function nextOrder (grup) {
+  const orders = state.exercicis.filter(e => e.grup === grup).map(e => Number(e.ordre) || 0)
+  return (orders.length ? Math.max(...orders) : 0) + 1
+}
+
 function registresOf (exId) {
   return state.registres
     .filter(r => r.exercici_id === exId)
@@ -168,6 +185,10 @@ load()
 
 export default {
   state: readonly(state),
+  isActive,
+  activeExercises,
+  getExercise,
+  nextOrder,
   registresOf,
   lastRecord,
   todayRecord,

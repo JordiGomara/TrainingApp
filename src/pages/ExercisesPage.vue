@@ -8,22 +8,92 @@
       align="left"
       class="bg-primary text-white"
     >
-      <q-tab name="tots" label="Tots" />
-      <q-tab v-for="g in GROUPS" :key="g.id" :name="g.id" :label="g.label" />
+      <q-tab name="tots" :label="`Tots (${exercises.length})`" />
+      <q-tab
+        v-for="g in groupsWithCount"
+        :key="g.id"
+        :name="g.id"
+        :label="`${g.label} (${g.count})`"
+      />
     </q-tabs>
 
-    <!-- TODO (pas 5): llistat de preferits (ExerciseCard) filtrat per grup -->
-    <div class="q-pa-lg text-center text-grey-7">
-      <q-icon name="star_border" size="48px" />
-      <p class="q-mt-md">Encara no tens exercicis preferits.</p>
-      <q-btn color="primary" icon="add" label="Afegir des del catàleg" :to="{ name: 'catalog' }" />
-    </div>
+    <q-banner v-if="!configured" class="bg-orange-1 q-ma-md" rounded>
+      <template #avatar><q-icon name="link_off" color="warning" /></template>
+      Falta configurar la connexió amb el Google Sheet.
+      <template #action>
+        <q-btn flat color="primary" label="Configurar" :to="{ name: 'settings' }" />
+      </template>
+    </q-banner>
+
+    <q-pull-to-refresh @refresh="refresh">
+      <q-list v-if="filtered.length" separator>
+        <template v-for="section in sections" :key="section.id">
+          <q-item-label v-if="group === 'tots'" header class="text-weight-bold text-primary">
+            {{ section.label }}
+          </q-item-label>
+          <ExerciseCard v-for="ex in section.items" :key="ex.id" :exercise="ex" />
+        </template>
+      </q-list>
+
+      <div v-else class="q-pa-lg text-center text-grey-7">
+        <q-icon name="star_border" size="48px" />
+        <p class="q-mt-md">
+          {{ exercises.length ? 'No tens preferits d\'aquest grup.' : 'Encara no tens exercicis preferits.' }}
+        </p>
+        <q-btn color="primary" icon="add" label="Afegir des del catàleg" :to="{ name: 'catalog' }" />
+      </div>
+    </q-pull-to-refresh>
+
+    <q-page-sticky v-if="exercises.length" position="bottom-right" :offset="[16, 16]">
+      <q-btn fab icon="add" color="accent" :to="{ name: 'catalog' }" />
+    </q-page-sticky>
   </q-page>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { GROUPS } from 'src/data/groups'
+import { computed, ref } from 'vue'
+import { useQuasar } from 'quasar'
+import store from 'src/store'
+import { isConfigured } from 'src/services/api'
+import { GROUPS, groupLabel } from 'src/data/groups'
+import ExerciseCard from 'src/components/ExerciseCard.vue'
 
+const $q = useQuasar()
 const group = ref('tots')
+const configured = isConfigured()
+
+const groupOrder = Object.fromEntries(GROUPS.map((g, i) => [g.id, i]))
+
+const exercises = computed(() =>
+  [...store.activeExercises()].sort((a, b) =>
+    (groupOrder[a.grup] ?? 99) - (groupOrder[b.grup] ?? 99) ||
+    (Number(a.ordre) || 0) - (Number(b.ordre) || 0) ||
+    String(a.nom).localeCompare(String(b.nom))
+  )
+)
+
+const groupsWithCount = computed(() =>
+  GROUPS
+    .map(g => ({ ...g, count: exercises.value.filter(e => e.grup === g.id).length }))
+    .filter(g => g.count > 0)
+)
+
+const filtered = computed(() =>
+  group.value === 'tots' ? exercises.value : exercises.value.filter(e => e.grup === group.value)
+)
+
+const sections = computed(() => {
+  const map = new Map()
+  for (const ex of filtered.value) {
+    if (!map.has(ex.grup)) map.set(ex.grup, { id: ex.grup, label: groupLabel(ex.grup), items: [] })
+    map.get(ex.grup).items.push(ex)
+  }
+  return [...map.values()]
+})
+
+async function refresh (done) {
+  await store.sync()
+  done()
+  if (store.state.error) $q.notify({ type: 'warning', message: store.state.error })
+}
 </script>
