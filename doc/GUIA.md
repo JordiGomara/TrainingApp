@@ -69,7 +69,7 @@ En lloc de tenir les columnes `min_anterior | max_anterior | min_actual | max_ac
 
 ## 2. Apps Script (backend)
 
-*Extensions > Apps Script* dins del full:
+El codi definitiu és a [`apps-script/Code.gs`](../apps-script/Code.gs), amb les instruccions d'instal·lació a la capçalera. Afegeix respecte d'aquest esbós: `action=ping` per provar la connexió i el format de les dates a `yyyy-MM-dd`, perquè Sheets converteix les dates en objectes Date i, si no, arribarien desplaçades per la zona horària. Esbós original, com a referència:
 
 ```js
 const TOKEN = PropertiesService.getScriptProperties().getProperty('TOKEN')
@@ -220,14 +220,14 @@ Per a la release cal un keystore propi (`keytool -genkey ...`), i després `jars
 
 ## 6. Ordre de feina proposat
 
-1. [ ] Importar la plantilla al Google Sheet (pestanyes `Exercicis` i `Registres`).
-2. [ ] Apps Script + desplegament, provat amb `curl "<url>?token=..."`.
+1. [x] Importar la plantilla al Google Sheet (pestanyes `Exercicis` i `Registres`).
+2. [x] Apps Script + desplegament (`apps-script/Code.gs`), provat amb `curl`.
 3. [x] Esquelet de Quasar + mode Cordova + Docker/scripts copiats (lint i `quasar build` OK; l'APK encara no s'ha provat).
-4. [ ] `api.js` + `store` amb cache local; pantalla de Configuració.
+4. [x] `api.js` + `store` amb cache local i cua offline; pantalla de Configuració.
 5. [ ] Pantalla de Llistat amb imatges.
 6. [ ] Pantalla de Detall amb últim cop / avui i desar.
    - [ ] Pantalla de Nou exercici amb cercador de free-exercise-db.
-7. [ ] Cua offline + sincronització automàtica.
+7. [x] Cua offline + sincronització automàtica (en arrencar, en recuperar la connexió i en tornar a l'app).
 8. [ ] Build de l'APK de debug i prova al mòbil.
 9. [ ] (Opcional) Historial amb gràfic, imatges offline i APK de release signat.
 

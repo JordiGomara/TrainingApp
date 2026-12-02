@@ -6,7 +6,7 @@ const pkg = require('./package.json')
 
 module.exports = configure(function (/* ctx */) {
   return {
-    boot: [],
+    boot: ['sync'],
 
     css: ['app.scss'],
 
