@@ -21,6 +21,8 @@
 
 const TZ = 'Europe/Madrid'
 const DATE_COLUMNS = ['data']
+// Columnes que s'han de guardar com a text: si no, Sheets converteix "8-10" en una data
+const TEXT_COLUMNS = ['id', 'nom', 'grup', 'rutina', 'reps', 'imatge_id', 'imatge_url', 'exercici_id', 'notes', 'creat']
 
 function json (data) {
   return ContentService.createTextOutput(JSON.stringify(data))
@@ -34,6 +36,14 @@ function checkToken (token) {
 
 function fmtDate (d) {
   return d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : String(d)
+}
+
+// Escriu una fila (rowIndex 1-based) posant abans format de text a les columnes de text
+function writeRow (sh, rowIndex, header, row) {
+  header.forEach((h, i) => {
+    if (TEXT_COLUMNS.includes(h)) sh.getRange(rowIndex, i + 1).setNumberFormat('@')
+  })
+  sh.getRange(rowIndex, 1, 1, row.length).setValues([row.map(v => (typeof v === 'number' || typeof v === 'boolean' || v === '') ? v : String(v))])
 }
 
 function sheet (name) {
@@ -85,22 +95,22 @@ function upsertExercici (ex) {
   const values = sh.getDataRange().getValues()
   const header = values[0]
   const row = header.map(h => (ex[h] === undefined || ex[h] === null) ? '' : ex[h])
-  const idx = values.findIndex((r, i) => i > 0 && r[0] === ex.id)
-  if (idx > 0) sh.getRange(idx + 1, 1, 1, row.length).setValues([row])
-  else sh.appendRow(row)
+  const idx = values.findIndex((r, i) => i > 0 && String(r[0]) === String(ex.id))
+  writeRow(sh, idx > 0 ? idx + 1 : sh.getLastRow() + 1, header, row)
 }
 
 function upsertRegistre (r) {
   if (!r.data || !r.exercici_id) throw new Error('registre sense data o exercici_id')
   const sh = sheet('Registres')
   const values = sh.getDataRange().getValues()
+  const header = values[0]
+  const data = fmtDate(r.data.length > 10 ? new Date(r.data) : r.data)
   const row = [
-    r.data, r.exercici_id,
+    data, r.exercici_id,
     r.pes_min ?? '', r.pes_max ?? '',
     r.reps ?? '', r.notes ?? '',
     new Date().toISOString()
   ]
-  const idx = values.findIndex((v, i) => i > 0 && fmtDate(v[0]) === r.data && v[1] === r.exercici_id)
-  if (idx > 0) sh.getRange(idx + 1, 1, 1, row.length).setValues([row])
-  else sh.appendRow(row)
+  const idx = values.findIndex((v, i) => i > 0 && fmtDate(v[0]) === data && String(v[1]) === String(r.exercici_id))
+  writeRow(sh, idx > 0 ? idx + 1 : sh.getLastRow() + 1, header, row)
 }

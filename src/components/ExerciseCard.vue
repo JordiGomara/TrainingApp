@@ -5,13 +5,13 @@
     </q-item-section>
 
     <q-item-section>
-      <q-item-label class="text-weight-medium">{{ exercise.nom }}</q-item-label>
+      <q-item-label class="text-weight-medium">{{ name }}</q-item-label>
       <q-item-label caption>
         {{ groupLabel(exercise.grup) }}<template v-if="series"> · {{ series }}</template>
       </q-item-label>
       <q-item-label caption>
-        <template v-if="last">Últim: <b>{{ formatWeights(last) }}</b> ({{ formatDate(last.data) }})</template>
-        <template v-else>Encara sense registres</template>
+        <template v-if="last">{{ t('exercises.last') }} <b>{{ formatWeights(last) }}</b> ({{ formatDate(last.data) }})</template>
+        <template v-else>{{ t('exercises.noRecords') }}</template>
       </q-item-label>
     </q-item-section>
 
@@ -21,7 +21,7 @@
           <q-icon name="check" class="q-mr-xs" />{{ formatWeights(today) }}
         </q-badge>
         <q-icon v-if="pending" name="cloud_upload" color="warning" size="xs">
-          <q-tooltip>Pendent de pujar</q-tooltip>
+          <q-tooltip>{{ t('common.pending') }}</q-tooltip>
         </q-icon>
       </div>
     </q-item-section>
@@ -34,6 +34,7 @@ import store from 'src/store'
 import { exerciseImages } from 'src/services/catalog'
 import { groupLabel } from 'src/data/groups'
 import { formatWeights, formatDate, seriesText } from 'src/utils/format'
+import { t, exerciseName } from 'src/i18n'
 import ExerciseThumb from './ExerciseThumb.vue'
 
 const props = defineProps({
@@ -41,6 +42,7 @@ const props = defineProps({
 })
 
 const images = computed(() => exerciseImages(props.exercise))
+const name = computed(() => exerciseName(props.exercise))
 const series = computed(() => seriesText(props.exercise))
 const last = computed(() => store.lastRecord(props.exercise.id))
 const today = computed(() => store.todayRecord(props.exercise.id))

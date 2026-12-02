@@ -1,26 +1,21 @@
 // Agrupació dels músculs de free-exercise-db (camp primaryMuscles) en els grups
 // que es mostren a l'app. El camp `grup` de la pestanya Exercicis guarda l'`id`.
+// Els noms visibles són a src/i18n (groups.* i equipment.*).
+import { t, tMap } from 'src/i18n'
+
 export const GROUPS = [
-  { id: 'pit', label: 'Pit', muscles: ['chest'] },
-  { id: 'esquena', label: 'Esquena', muscles: ['lats', 'middle back', 'lower back', 'traps'] },
-  { id: 'espatlles', label: 'Espatlles', muscles: ['shoulders', 'neck'] },
-  { id: 'bracos', label: 'Braços', muscles: ['biceps', 'triceps', 'forearms'] },
-  { id: 'glutis', label: 'Glutis', muscles: ['glutes', 'abductors'] },
-  { id: 'cames', label: 'Cames', muscles: ['quadriceps', 'hamstrings', 'adductors', 'calves'] },
-  { id: 'abdominals', label: 'Abdominals', muscles: ['abdominals'] }
+  { id: 'pit', muscles: ['chest'] },
+  { id: 'esquena', muscles: ['lats', 'middle back', 'lower back', 'traps'] },
+  { id: 'espatlles', muscles: ['shoulders', 'neck'] },
+  { id: 'bracos', muscles: ['biceps', 'triceps', 'forearms'] },
+  { id: 'glutis', muscles: ['glutes', 'abductors'] },
+  { id: 'cames', muscles: ['quadriceps', 'hamstrings', 'adductors', 'calves'] },
+  { id: 'abdominals', muscles: ['abdominals'] }
 ]
 
-// Camp `equipment` de free-exercise-db
+// Camp `equipment` de free-exercise-db que es mostra com a filtre
 export const EQUIPMENT = [
-  { id: 'machine', label: 'Màquina' },
-  { id: 'cable', label: 'Politja' },
-  { id: 'barbell', label: 'Barra' },
-  { id: 'e-z curl bar', label: 'Barra Z' },
-  { id: 'dumbbell', label: 'Manuelles' },
-  { id: 'kettlebells', label: 'Kettlebell' },
-  { id: 'body only', label: 'Pes corporal' },
-  { id: 'bands', label: 'Gomes' },
-  { id: 'other', label: 'Altres' }
+  'machine', 'cable', 'barbell', 'e-z curl bar', 'dumbbell', 'kettlebells', 'body only', 'bands', 'other'
 ]
 
 const muscleToGroup = Object.fromEntries(
@@ -32,16 +27,14 @@ export function groupOfMuscle (muscle) {
 }
 
 export function groupLabel (id) {
-  return GROUPS.find(g => g.id === id)?.label || id || 'Sense grup'
-}
-
-const OTHER_EQUIPMENT = {
-  'medicine ball': 'Pilota medicinal',
-  'exercise ball': 'Fitball',
-  'foam roll': 'Corró'
+  if (!id) return t('groups.none')
+  return GROUPS.some(g => g.id === id) ? t(`groups.${id}`) : id
 }
 
 export function equipmentLabel (id) {
-  if (!id) return 'Altres'
-  return EQUIPMENT.find(e => e.id === id)?.label || OTHER_EQUIPMENT[id] || id
+  return tMap('equipment', id || 'other')
+}
+
+export function muscleLabel (id) {
+  return tMap('muscles', id)
 }

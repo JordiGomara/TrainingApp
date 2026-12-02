@@ -2,6 +2,8 @@
 // A Cordova fa servir cordova-plugin-advanced-http (sense CORS); al navegador, fetch.
 // Apps Script respon amb un 302 cap a googleusercontent.com: cal seguir la redirecció.
 
+import { t } from 'src/i18n'
+
 const CONFIG_KEY = 'ta:config'
 const TIMEOUT_MS = 30000
 
@@ -39,18 +41,18 @@ function parse (text) {
     data = typeof text === 'string' ? JSON.parse(text) : text
   } catch {
     // Apps Script retorna HTML quan l'script peta o el desplegament no és accessible
-    throw new ApiError('Resposta inesperada del servidor (no és JSON). Revisa el desplegament de l\'Apps Script.', 'server')
+    throw new ApiError(t('errors.notJson'), 'server')
   }
   if (data && data.error) {
-    if (data.error === 'unauthorized') throw new ApiError('Token incorrecte.', 'unauthorized')
-    throw new ApiError(`Error del servidor: ${data.error}`, 'server')
+    if (data.error === 'unauthorized') throw new ApiError(t('errors.unauthorized'), 'unauthorized')
+    throw new ApiError(t('errors.server', { error: data.error }), 'server')
   }
   return data
 }
 
 function request (method, { params = {}, body = null } = {}) {
   const { url, token } = getConfig()
-  if (!url || !token) return Promise.reject(new ApiError('Falta configurar la URL i el token.', 'config'))
+  if (!url || !token) return Promise.reject(new ApiError(t('errors.config'), 'config'))
 
   const http = cordovaHttp()
 
@@ -71,7 +73,7 @@ function request (method, { params = {}, body = null } = {}) {
         res => {
           try { resolve(parse(res.data)) } catch (e) { reject(e) }
         },
-        err => reject(new ApiError(err.error || 'Error de xarxa', err.status > 0 ? 'server' : 'network'))
+        err => reject(new ApiError(err.error || t('errors.network'), err.status > 0 ? 'server' : 'network'))
       )
     })
   }
@@ -94,7 +96,7 @@ function request (method, { params = {}, body = null } = {}) {
     .then(parse)
     .catch(e => {
       if (e instanceof ApiError) throw e
-      throw new ApiError('No hi ha connexió amb el servidor.', 'network')
+      throw new ApiError(t('errors.network'), 'network')
     })
     .finally(() => clearTimeout(timer))
 }

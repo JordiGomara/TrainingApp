@@ -8,20 +8,20 @@
       align="left"
       class="bg-primary text-white"
     >
-      <q-tab name="tots" :label="`Tots (${exercises.length})`" />
+      <q-tab name="tots" :label="`${t('exercises.all')} (${exercises.length})`" />
       <q-tab
         v-for="g in groupsWithCount"
         :key="g.id"
         :name="g.id"
-        :label="`${g.label} (${g.count})`"
+        :label="`${groupLabel(g.id)} (${g.count})`"
       />
     </q-tabs>
 
     <q-banner v-if="!configured" class="bg-orange-1 q-ma-md" rounded>
       <template #avatar><q-icon name="link_off" color="warning" /></template>
-      Falta configurar la connexió amb el Google Sheet.
+      {{ t('exercises.notConfigured') }}
       <template #action>
-        <q-btn flat color="primary" label="Configurar" :to="{ name: 'settings' }" />
+        <q-btn flat color="primary" :label="t('common.configure')" :to="{ name: 'settings' }" />
       </template>
     </q-banner>
 
@@ -29,7 +29,7 @@
       <q-list v-if="filtered.length" separator>
         <template v-for="section in sections" :key="section.id">
           <q-item-label v-if="group === 'tots'" header class="text-weight-bold text-primary">
-            {{ section.label }}
+            {{ groupLabel(section.id) }}
           </q-item-label>
           <ExerciseCard v-for="ex in section.items" :key="ex.id" :exercise="ex" />
         </template>
@@ -38,9 +38,9 @@
       <div v-else class="q-pa-lg text-center text-grey-7">
         <q-icon name="star_border" size="48px" />
         <p class="q-mt-md">
-          {{ exercises.length ? 'No tens preferits d\'aquest grup.' : 'Encara no tens exercicis preferits.' }}
+          {{ exercises.length ? t('exercises.emptyGroup') : t('exercises.empty') }}
         </p>
-        <q-btn color="primary" icon="add" label="Afegir des del catàleg" :to="{ name: 'catalog' }" />
+        <q-btn color="primary" icon="add" :label="t('exercises.addFromCatalog')" :to="{ name: 'catalog' }" />
       </div>
     </q-pull-to-refresh>
 
@@ -57,6 +57,7 @@ import store from 'src/store'
 import { isConfigured } from 'src/services/api'
 import { GROUPS, groupLabel } from 'src/data/groups'
 import ExerciseCard from 'src/components/ExerciseCard.vue'
+import { t, exerciseName } from 'src/i18n'
 
 const $q = useQuasar()
 const group = ref('tots')
@@ -68,7 +69,7 @@ const exercises = computed(() =>
   [...store.activeExercises()].sort((a, b) =>
     (groupOrder[a.grup] ?? 99) - (groupOrder[b.grup] ?? 99) ||
     (Number(a.ordre) || 0) - (Number(b.ordre) || 0) ||
-    String(a.nom).localeCompare(String(b.nom))
+    exerciseName(a).localeCompare(exerciseName(b))
   )
 )
 
@@ -85,7 +86,7 @@ const filtered = computed(() =>
 const sections = computed(() => {
   const map = new Map()
   for (const ex of filtered.value) {
-    if (!map.has(ex.grup)) map.set(ex.grup, { id: ex.grup, label: groupLabel(ex.grup), items: [] })
+    if (!map.has(ex.grup)) map.set(ex.grup, { id: ex.grup, items: [] })
     map.get(ex.grup).items.push(ex)
   }
   return [...map.values()]

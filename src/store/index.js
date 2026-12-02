@@ -3,6 +3,8 @@
 // quan hi ha connexió.
 import { reactive, readonly } from 'vue'
 import { api, isConfigured } from 'src/services/api'
+import { localIsoDate, normalizeDate } from 'src/utils/format'
+import { t } from 'src/i18n'
 
 const STATE_KEY = 'ta:state'
 
@@ -30,7 +32,10 @@ function persist () {
 function load () {
   try {
     const saved = JSON.parse(localStorage.getItem(STATE_KEY))
-    if (saved) Object.assign(state, saved)
+    if (saved) {
+      Object.assign(state, saved)
+      state.registres = normalizeRegistres(state.registres)
+    }
   } catch (e) {
     console.error('Estat local corrupte, es descarta', e)
   }
@@ -39,9 +44,11 @@ function load () {
 // ---------- helpers ----------
 
 export function today () {
-  const d = new Date()
-  const pad = n => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return localIsoDate()
+}
+
+function normalizeRegistres (list) {
+  return (list || []).map(r => ({ ...r, data: normalizeDate(r.data) }))
 }
 
 const registreKey = r => `${r.data}|${r.exercici_id}`
@@ -155,7 +162,7 @@ function flush () {
 // Puja els pendents i descarrega les dades del full
 async function sync () {
   if (!isConfigured()) {
-    state.error = 'Falta configurar la connexió.'
+    state.error = t('errors.config')
     return
   }
   if (state.syncing) return
@@ -164,7 +171,7 @@ async function sync () {
     await flush()
     const { exercicis, registres } = await api.fetchAll()
     state.exercicis = exercicis
-    state.registres = registres
+    state.registres = normalizeRegistres(registres)
     applyQueue()
     state.lastSync = new Date().toISOString()
     state.error = null

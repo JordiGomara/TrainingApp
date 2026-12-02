@@ -1,11 +1,11 @@
 <template>
   <q-page class="column no-wrap" :style-fn="(offset, height) => ({ height: `${height - offset}px` })">
     <div class="q-px-md q-pt-md">
-      <q-input v-model="search" dense outlined clearable debounce="200" placeholder="Cercar (en anglès: press, curl, row...)">
+      <q-input v-model="search" dense outlined clearable debounce="200" :placeholder="t('catalog.search')">
         <template #prepend><q-icon name="search" /></template>
       </q-input>
 
-      <div class="text-caption text-grey-7 q-mt-sm">Grup muscular</div>
+      <div class="text-caption text-grey-7 q-mt-sm">{{ t('catalog.group') }}</div>
       <div class="chips-row">
         <q-chip
           v-for="g in GROUPS"
@@ -16,29 +16,29 @@
           :text-color="group === g.id ? 'white' : undefined"
           @click="group = group === g.id ? null : g.id"
         >
-          {{ g.label }}
+          {{ groupLabel(g.id) }}
         </q-chip>
       </div>
 
-      <div class="text-caption text-grey-7">Tipus</div>
+      <div class="text-caption text-grey-7">{{ t('catalog.type') }}</div>
       <div class="chips-row">
         <q-chip
-          v-for="e in EQUIPMENT"
-          :key="e.id"
+          v-for="id in EQUIPMENT"
+          :key="id"
           clickable
           dense
-          :color="equipment.includes(e.id) ? 'secondary' : undefined"
-          :text-color="equipment.includes(e.id) ? 'white' : undefined"
-          @click="toggleEquipment(e.id)"
+          :color="equipment.includes(id) ? 'secondary' : undefined"
+          :text-color="equipment.includes(id) ? 'white' : undefined"
+          @click="toggleEquipment(id)"
         >
-          {{ e.label }}
+          {{ equipmentLabel(id) }}
         </q-chip>
       </div>
 
       <div class="row items-center q-py-xs">
-        <q-toggle v-model="onlyFavorites" dense label="Només preferits" />
+        <q-toggle v-model="onlyFavorites" dense :label="t('catalog.onlyFavorites')" />
         <q-space />
-        <span class="text-caption text-grey-7">{{ results.length }} exercicis</span>
+        <span class="text-caption text-grey-7">{{ t('catalog.count', { n: results.length }) }}</span>
       </div>
     </div>
 
@@ -63,7 +63,7 @@
           <q-item-label>{{ displayName(item) }}</q-item-label>
           <q-item-label caption>
             {{ groupLabel(item.grup) }} · {{ equipmentLabel(item.equipment) }}
-            <template v-if="group && !item.primaryGroups.has(group)"> · secundari</template>
+            <template v-if="group && !item.primaryGroups.has(group)"> · {{ t('catalog.secondary') }}</template>
           </q-item-label>
         </q-item-section>
         <q-item-section side>
@@ -80,7 +80,7 @@
 
     <q-page-sticky position="bottom-right" :offset="[16, 16]">
       <q-btn fab-mini icon="edit_note" color="accent" @click="customOpen = true">
-        <q-tooltip>Exercici personalitzat</q-tooltip>
+        <q-tooltip>{{ t('catalog.custom') }}</q-tooltip>
       </q-btn>
     </q-page-sticky>
 
@@ -106,17 +106,18 @@
           </q-carousel-slide>
         </q-carousel>
         <q-card-section>
-          <div class="text-h6">{{ preview.name }}</div>
+          <div class="text-h6">{{ displayName(preview) }}</div>
           <div class="text-caption text-grey-7">
-            {{ equipmentLabel(preview.equipment) }} · {{ preview.primaryMuscles.join(', ') }}
-            <template v-if="preview.secondaryMuscles?.length"> (+ {{ preview.secondaryMuscles.join(', ') }})</template>
+            {{ equipmentLabel(preview.equipment) }} · {{ preview.primaryMuscles.map(muscleLabel).join(', ') }}
+            <template v-if="preview.secondaryMuscles?.length"> (+ {{ preview.secondaryMuscles.map(muscleLabel).join(', ') }})</template>
           </div>
+          <div class="text-caption text-grey-5">{{ preview.name }}</div>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn flat label="Tancar" v-close-popup />
+          <q-btn v-close-popup flat :label="t('common.close')" />
           <q-btn
             :icon="isFavorite(preview.id) ? 'star' : 'star_border'"
-            :label="isFavorite(preview.id) ? 'Treure dels preferits' : 'Afegir als preferits'"
+            :label="isFavorite(preview.id) ? t('catalog.removeFavorite') : t('catalog.addFavorite')"
             :color="isFavorite(preview.id) ? 'grey-7' : 'primary'"
             @click="toggleFavorite(preview)"
           />
@@ -127,15 +128,15 @@
     <!-- Exercici personalitzat (màquina que no surt al catàleg) -->
     <q-dialog v-model="customOpen">
       <q-card style="width: 100%; max-width: 480px">
-        <q-card-section class="text-h6">Exercici personalitzat</q-card-section>
+        <q-card-section class="text-h6">{{ t('catalog.custom') }}</q-card-section>
         <q-card-section class="q-gutter-md">
-          <q-input v-model="custom.nom" outlined label="Nom *" autofocus />
-          <q-select v-model="custom.grup" outlined label="Grup *" :options="groupOptions" emit-value map-options />
-          <q-input v-model="custom.imatge_url" outlined label="URL d'una imatge (opcional)" />
+          <q-input v-model="custom.nom" outlined :label="t('catalog.name')" autofocus />
+          <q-select v-model="custom.grup" outlined :label="t('catalog.groupRequired')" :options="groupOptions" emit-value map-options />
+          <q-input v-model="custom.imatge_url" outlined :label="t('catalog.imageUrl')" />
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn flat label="Cancel·lar" v-close-popup />
-          <q-btn color="primary" label="Afegir" :disable="!custom.nom || !custom.grup" @click="addCustom" />
+          <q-btn v-close-popup flat :label="t('common.cancel')" />
+          <q-btn color="primary" :label="t('common.add')" :disable="!custom.nom || !custom.grup" @click="addCustom" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -147,7 +148,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import store from 'src/store'
 import { loadCatalog, catalogImages } from 'src/services/catalog'
-import { GROUPS, EQUIPMENT, groupLabel, equipmentLabel } from 'src/data/groups'
+import { GROUPS, EQUIPMENT, groupLabel, equipmentLabel, muscleLabel } from 'src/data/groups'
+import { t, catalogName, exerciseName, normalizeSearch } from 'src/i18n'
 import { slugify } from 'src/utils/format'
 import ExerciseThumb from 'src/components/ExerciseThumb.vue'
 
@@ -164,7 +166,7 @@ const slide = ref(0)
 const customOpen = ref(false)
 const custom = ref({ nom: '', grup: null, imatge_url: '' })
 
-const groupOptions = GROUPS.map(g => ({ label: g.label, value: g.id }))
+const groupOptions = computed(() => GROUPS.map(g => ({ label: groupLabel(g.id), value: g.id })))
 
 onMounted(async () => {
   catalog.value = await loadCatalog()
@@ -179,13 +181,14 @@ function isFavorite (id) {
   return favorites.value.has(id)
 }
 
-// Si l'exercici ja és als preferits, es mostra amb el nom que li has posat
+// Si l'exercici és als preferits es mostra com el tens tu (pots haver-li canviat el nom)
 function displayName (item) {
-  return store.getExercise(item.id)?.nom || item.name
+  const fav = store.getExercise(item.id)
+  return fav ? exerciseName(fav) : catalogName(item.id, item.name)
 }
 
 const results = computed(() => {
-  const q = (search.value || '').trim().toLowerCase()
+  const q = normalizeSearch((search.value || '').trim())
   const words = q ? q.split(/\s+/) : []
   const list = catalog.value.filter(e =>
     (!group.value || e.primaryGroups.has(group.value) || e.secondaryGroups.has(group.value)) &&
@@ -210,7 +213,7 @@ function toggleFavorite (item) {
   const existing = store.getExercise(item.id)
   if (isFavorite(item.id)) {
     store.saveExercise({ ...existing, actiu: false })
-    $q.notify({ message: 'Tret dels preferits', timeout: 1200 })
+    $q.notify({ message: t('catalog.removed'), timeout: 1200 })
     return
   }
   // Si el grup filtrat és un dels principals de l'exercici, s'assigna a aquest grup
@@ -220,7 +223,9 @@ function toggleFavorite (item) {
     ? { ...existing, actiu: true }
     : {
         id: item.id,
-        nom: item.name,
+        // Es guarda el nom en l'idioma actual; com que és una traducció, l'app el
+        // continuarà mostrant en l'idioma que triïs
+        nom: catalogName(item.id, item.name),
         grup,
         rutina: '',
         series: '',
@@ -230,7 +235,7 @@ function toggleFavorite (item) {
         ordre: store.nextOrder(grup),
         actiu: true
       })
-  $q.notify({ type: 'positive', message: 'Afegit als preferits', timeout: 1200 })
+  $q.notify({ type: 'positive', message: t('catalog.added'), timeout: 1200 })
 }
 
 function addCustom () {
@@ -251,7 +256,7 @@ function addCustom () {
   })
   customOpen.value = false
   custom.value = { nom: '', grup: null, imatge_url: '' }
-  $q.notify({ type: 'positive', message: 'Exercici afegit' })
+  $q.notify({ type: 'positive', message: t('catalog.customAdded') })
 }
 </script>
 

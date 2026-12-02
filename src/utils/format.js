@@ -1,3 +1,5 @@
+import { t, intlLocale } from 'src/i18n'
+
 export function toNum (v) {
   if (v === '' || v === null || v === undefined) return null
   const n = Number(String(v).replace(',', '.'))
@@ -14,16 +16,35 @@ export function formatWeights (r) {
   return '—'
 }
 
-export function formatDate (iso) {
-  if (!iso) return ''
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+const pad = n => String(n).padStart(2, '0')
+
+// Data local en format AAAA-MM-DD
+export function localIsoDate (d = new Date()) {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// Accepta 'AAAA-MM-DD' o una data/hora completa ('2026-12-02T23:00:00.000Z', que és
+// com arriba una data de Sheets si l'Apps Script no la formata) i retorna 'AAAA-MM-DD'
+// en hora local.
+export function normalizeDate (v) {
+  if (v === null || v === undefined || v === '') return ''
+  const s = String(v)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
+  const d = new Date(s)
+  return Number.isNaN(d.getTime()) ? s : localIsoDate(d)
+}
+
+export function formatDate (value, locale = intlLocale()) {
+  const iso = normalizeDate(value)
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return iso
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function seriesText (ex) {
   if (ex.series && ex.reps) return `${ex.series}×${ex.reps}`
-  if (ex.series) return `${ex.series} sèries`
-  if (ex.reps) return `${ex.reps} reps`
+  if (ex.series) return t('common.sets', { n: ex.series })
+  if (ex.reps) return t('common.repsN', { n: ex.reps })
   return ''
 }
 

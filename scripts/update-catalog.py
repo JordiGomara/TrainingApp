@@ -3,6 +3,10 @@
 
 Ús:  python3 scripts/update-catalog.py
 Només conserva els camps que fa servir l'app i descarta els estiraments.
+
+Les traduccions (català/castellà) són a src/data/exercise-names.json, en format
+{ id: [català, castellà, anglès] }. Si la base de dades afegeix exercicis nous, sortiran
+en anglès fins que se n'afegeixi la traducció en aquell fitxer.
 """
 import json
 import pathlib

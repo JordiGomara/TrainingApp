@@ -1,6 +1,6 @@
 {
   "name": "training-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Registre d'entrenaments al gimnàs amb dades a Google Sheets",
   "productName": "TrainingApp",
   "author": "Jordi Gomara",

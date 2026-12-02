@@ -2,6 +2,7 @@
 // src/data/exercises.json es genera amb scripts/update-catalog.py i va dins de l'app,
 // així el catàleg funciona sense connexió. Les imatges es carreguen de GitHub Pages.
 import { GROUPS, groupOfMuscle } from 'src/data/groups'
+import { searchText } from 'src/i18n'
 
 const IMG_BASE = 'https://yuhonas.github.io/free-exercise-db/exercises/'
 
@@ -19,7 +20,7 @@ export async function loadCatalog () {
         grup: groupOfMuscle(e.primaryMuscles[0]) || GROUPS[0].id,
         primaryGroups: primary,
         secondaryGroups: secondary,
-        search: e.name.toLowerCase()
+        search: searchText(e.id, e.name)
       }
     })
     byId = new Map(catalog.map(e => [e.id, e]))
