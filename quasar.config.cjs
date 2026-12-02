@@ -16,7 +16,8 @@ module.exports = configure(function (/* ctx */) {
       vueRouterMode: 'hash', // Cordova necessita 'hash'
 
       env: {
-        APP_VERSION: pkg.version
+        APP_VERSION: pkg.version,
+        APP_BUILD: new Date().toISOString()
       },
 
       chainWebpack (chain) {

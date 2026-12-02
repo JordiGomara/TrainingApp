@@ -66,9 +66,21 @@
       <q-btn flat color="negative" icon="delete_sweep" label="Esborrar dades locals" @click="confirmClear" />
     </div>
 
-    <div class="text-caption text-grey-6 text-center q-mt-xl">
-      Versió {{ version }}
-    </div>
+    <q-separator class="q-my-lg" />
+
+    <div class="text-subtitle1 q-mb-sm">Aplicació</div>
+    <q-list dense>
+      <q-item>
+        <q-item-section avatar><q-icon name="info" color="primary" /></q-item-section>
+        <q-item-section>Versió</q-item-section>
+        <q-item-section side class="text-weight-bold text-dark">{{ version }}</q-item-section>
+      </q-item>
+      <q-item>
+        <q-item-section avatar><q-icon name="build" color="grey-6" /></q-item-section>
+        <q-item-section>Compilada</q-item-section>
+        <q-item-section side>{{ buildText }}</q-item-section>
+      </q-item>
+    </q-list>
   </q-page>
 </template>
 
@@ -81,6 +93,7 @@ import store from 'src/store'
 const $q = useQuasar()
 const state = store.state
 const version = process.env.APP_VERSION
+const buildText = new Date(process.env.APP_BUILD).toLocaleString('ca-ES', { dateStyle: 'short', timeStyle: 'short' })
 
 const saved = ref(getConfig())
 const url = ref(saved.value.url)
